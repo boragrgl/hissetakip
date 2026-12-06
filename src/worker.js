@@ -2,8 +2,8 @@
 // /api/altin : Altınkaynak'ın herkese açık altın servisinden (https://www.altinkaynak.com/Araclar/Servisler)
 //              gram altın, çeyrek, 22 ayar hurda (TL) ve ons (USD) fiyatlarını döndürür. 60 sn önbellekli.
 // /api/hisseler : bilançodan gelen sonuçlar + Google E-Tablolar (GOOGLEFINANCE) fiyatıyla yeniden hesaplanan F/K, PD/DD, hedef, potansiyel. 60 sn önbellekli.
-// /api/liste : izleme listesi (Cloudflare KV, bağlama adı LISTE). GET herkese açık (yalnız hisse kodları), PUT `x-anahtar` başlığıyla
-//              ANAHTAR sırrına (Cloudflare panelinde tanımlanır) eşit olmalı. KV ya da ANAHTAR yoksa site listeyi yalnız cihazda tutar.
+// /api/liste : izleme listesi (Cloudflare KV, bağlama adı LISTE). GET herkese açık (yalnız hisse kodları), PUT, ANAHTAR sırrı tanımlıysa `x-anahtar` başlığıyla
+//              ona eşit olmalı; tanımlı değilse yazma açıktır (liste yalnız hisse kodları). KV yoksa site listeyi yalnız cihazda tutar.
 // Diğer tüm adresler: site/ klasöründeki statik dosyalar.
 
 import { fiyatlarCsv, yenidenHesapla } from "./hesap.js";
@@ -88,8 +88,7 @@ async function liste(req, env) {
     return json(v || { liste: null, guncelleme: null }, 200, yok);
   }
   if (req.method === "PUT") {
-    if (!env.ANAHTAR) return json({ hata: "ANAHTAR tanımlı değil" }, 503, yok);
-    if (req.headers.get("x-anahtar") !== env.ANAHTAR) return json({ hata: "Anahtar yanlış" }, 401, yok);
+    if (env.ANAHTAR && req.headers.get("x-anahtar") !== env.ANAHTAR) return json({ hata: "Anahtar yanlış" }, 401, yok);  // ANAHTAR tanımlı değilse yazma açıktır
     let g;
     try { g = await req.json(); } catch { return json({ hata: "Geçersiz JSON" }, 400, yok); }
     const l = g && g.liste;
