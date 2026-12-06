@@ -27,7 +27,7 @@ for d in DOSYALAR:
 for sayfa in ["index.html", "altin.html", "hisseler.html"]:
     p = os.path.join(OUT, sayfa)
     s = open(p, encoding="utf-8").read()
-    s = s.replace('<script src="ortak.js"></script>', '<script>window.HT_API="api/altin.json"</script>\n<script src="ortak.js"></script>')
+    s = s.replace('<script src="ortak.js"></script>', '<script>window.HT_API="api/altin.json";window.HT_HISSE="api/hisseler.json"</script>\n<script src="ortak.js"></script>')
     open(p, "w", encoding="utf-8").write(s)
 
 # Son Altınkaynak kaydından (kaynak alanı olmayan) api/altin.json üret
@@ -42,7 +42,10 @@ for kod, ad in ADLAR.items():
 os.makedirs(os.path.join(OUT, "api"), exist_ok=True)
 json.dump({"kaynak": "Altınkaynak (son kayıt)", "kalemler": kalemler}, open(os.path.join(OUT, "api/altin.json"), "w", encoding="utf-8"), ensure_ascii=False)
 
-liste = DOSYALAR + ["api/altin.json"]
+# Hisse verisi: Worker olmadığı için api/hisseler.json = sonuc.json (canlı fiyat yok). Önizleme için ayrı betik örnek fiyat ekleyebilir.
+shutil.copyfile(os.path.join(SITE, "data/sonuc.json"), os.path.join(OUT, "api/hisseler.json"))
+
+liste = DOSYALAR + ["api/altin.json", "api/hisseler.json"]
 open(os.path.join(OUT, "dosyalar.txt"), "w").write("\n".join(liste) + "\n")
 print(OUT)
 for d in liste:

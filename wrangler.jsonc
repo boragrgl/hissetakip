@@ -1,5 +1,7 @@
 // Cloudflare Workers. Cloudflare panelinde bu repo bağlı; main'e her push'ta site güncellenir.
 // /api/* istekleri src/worker.js'e, diğer her şey site/ klasöründeki statik dosyalara gider.
+// FIYAT_CSV_URL: Google E-Tablolar'da "Dosya > Paylaş > Web'de yayınla > CSV" ile alınan adres (herkese açık, gizli değil).
+// Boşsa /api/hisseler canlı fiyat kullanmaz, İş Yatırım kapanış fiyatıyla çalışır.
 {
   "name": "hissetakip",
   "main": "src/worker.js",
@@ -8,5 +10,8 @@
     "directory": "./site",
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
+  },
+  "vars": {
+    "FIYAT_CSV_URL": ""
   }
 }

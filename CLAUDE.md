@@ -10,13 +10,24 @@ Yanıtlar Türkçe. Kullanıcı: boragrgl. Commit author: `boragrgl <ibit_@hotma
 - Bankalar, sigorta ve aracı kurumlar yöntem kapsamı dışındadır ("VERİ YOK").
 - Rapor ve site her zaman "yatırım tavsiyesi değildir" notunu taşır.
 
-## Günlük akış (zamanlanmış görev, hafta içi 20:17 TR)
+## Mali tablo akışı (bilgisayarda zamanlanmış görev, cuma 20:47 TR)
+Bilanço sezonunda haftada bir, diğer zamanlarda ayda bir (ayın ilk cuması) çalışır. Sezon pencereleri: 1 Mart–15 Nisan, 25 Nisan–20 Mayıs, 1 Ağustos–15 Eylül, 1–25 Kasım. Pencere dışında ve ayın ilk cuması değilse görev hiçbir şey yapmadan biter.
 1. `hisse-listesi.md` içindeki `HISSELER:` satırından kodları al. `robot/fetch_isyatirim.js` içindeki `__TICKERS__` yerine JSON dizisi olarak yaz.
 2. Yerleşik tarayıcıda https://www.isyatirim.com.tr/tr-tr/analiz/hisse/Sayfalar/Temel-Degerler-Ve-Oranlar.aspx sayfasını aç ve kodu `javascript_tool` ile çalıştır. Çıktı büyük olduğu için dosyaya kaydedilir. O dosyayı `veri.json` yap (bu dosya git'e girmez).
 3. `bash robot/calistir.sh veri.json`
 4. Önceki `raporlar/son-rapor.md` (git'teki hali) ile karşılaştır: kategori değişimleri, 10 puanı aşan potansiyel değişimleri, yeni mali dönemler.
 5. Commit ("veri: GG.AA.YYYY"), `git pull --rebase` (altın kaydı Action'ı da push ediyor) ve `main`'e push.
-6. Kullanıcıya kısa özet gönder. Hata olursa veri uydurma ve push yapma.
+6. `temel-analiz/sonuc.json` ve `son-rapor.md` dosyalarını "borsa analizi" projesine yaz. Kullanıcıya kısa özet gönder. Hata olursa veri uydurma ve push yapma.
+
+## Günlük özet akışı (bulutta zamanlanmış görev, hafta içi 21:23 TR, bilgisayar gerekmez)
+Kod, veri ya da repo değiştirmez. `https://hissetakip.bybora.workers.dev/api/hisseler` adresini okur (canlı fiyatla yeniden hesaplanmış sonuçlar; yoksa `data/sonuc.json`), alım adayları, en yüksek potansiyeller ve kapanışa göre fiyat farkını özetler, bildirim gönderir.
+Not: sektör medyanları (F/K, PD/DD, FAVÖK marjı) İş Yatırım verisinden gelir ve mali tablo görevi çalışana kadar sabittir. Günlük akışta yenilenmez.
+
+## Canlı fiyat (hisse)
+- `src/worker.js` → `/api/hisseler`: `site/data/sonuc.json` ile `FIYAT_CSV_URL` (wrangler.jsonc) adresindeki Google E-Tablolar CSV'sini birleştirir. Tablo: A sütunu BIST kodu, B sütunu `=GOOGLEFINANCE("IST:"&A2;"price")`. "Web'de yayınla" ile CSV yayınlanır.
+- Hesap `src/hesap.js` içindedir, yöntemle aynıdır: F/K ve PD/DD fiyatla orantılı ölçeklenir (EPS ve defter değeri bilançodan sabit), hedef = sektör oranı ÷ şirket oranı × fiyat, potansiyel = hedef ÷ fiyat − 1. Karar ve dört madde fiyattan bağımsızdır, değişmez.
+- Tabloda #N/A olan ya da kayıtlı fiyattan 3 kat sapan fiyat kullanılmaz, İş Yatırım fiyatı kalır (`fiyat_kaynak: "isyatirim"`). `FIYAT_CSV_URL` boşsa ya da tablo okunamazsa `/api/hisseler` sonuc.json'u olduğu gibi döner.
+- Sayfalar önce `api/hisseler`, olmazsa `data/sonuc.json` okur (yan panelde `window.HT_HISSE` ile api/hisseler.json).
 
 ## Site
 - Tasarım Apple tarzı: ortak stiller `site/stil.css`, ortak altın kodu `site/ortak.js`. Üst menü: Ana sayfa · Altın · Hisse Senetleri.
@@ -28,11 +39,11 @@ Yanıtlar Türkçe. Kullanıcı: boragrgl. Commit author: `boragrgl <ibit_@hotma
 - Geriye dönük kısım kullanıcının verdiği Excel dosyasından: `veri/Altin_Gunluk_Fiyatlar_01Eylul_21Kasim2026.xlsx` (1 Eylül – 21 Kasım 2026, günlük kapanış; 22 ayar hurda gösterge değeri). `robot/dosya_aktar.py` ile `kaynak: "dosya"` olarak eklenir. Alış yok, grafikte kesikli çizilir. Yeni bir dosya gelirse aynı betikle eklenir.
 - Yedek yol (şu an kullanılmıyor) TCMB EVDS: `robot/evds_aktar.py`, elle çalıştırılan `.github/workflows/evds.yml` (secret `EVDS_API_KEY`). EVDS serisi ilk gerçek Altınkaynak kaydına ölçeklenir ve `kaynak: "evds"` olarak işaretlenir. Grafikte kesikli çizilir ve "tahmini" diye gösterilir. Altınkaynak kayıtları ondan sonra saatlik devam eder.
 
-## Durum ve sıradaki işler (23.11.2026)
+## Durum ve sıradaki işler (06.12.2026)
 - Canlı site: https://hissetakip.bybora.workers.dev (Cloudflare Workers, `main`'e push = yayın). Kullanıcı yeni tasarım değişikliklerini önce önizlemede görmek ister: değişikliği ayrı dalda yap, claude.ai artifact olarak göster ("Hisse Takip Önizleme"), onaydan sonra `main`'e al.
 - Claude yan paneli ("Hisse Takip" artifact, https://claude.ai/artifact/Dr5rGEfJAD7xrkXt1QZ3BD): `/hisse-takip` becerisi `python3 robot/panel_hazirla.py` ile sitenin çok dosyalı kopyasını üretir ve bu artifact'e yayınlar. Altın fiyatı olarak son Altınkaynak kaydı kullanılır.
-- Zamanlanmış görev "BIST günlük temel analiz" (hafta içi 20:17 TR, kullanıcının bilgisayarında): repoyu klonlar, bu dosyadaki günlük akışı uygular, push eder, "borsa analizi" projesine `temel-analiz/sonuc.json` ve `son-rapor.md` yazar.
-- **Sıradaki iş: hisse fiyatını siteye girildiği anda güncellemek.** Karar: fiyat Google E-Tablolar'daki `GOOGLEFINANCE("IST:KOD";"price")` formülüyle alınacak. Tablo kullanıcının Google hesabında açılıp "web'de yayınla" ile CSV yapılacak. Worker bu CSV'yi okuyup F/K, PD/DD, hedef ve potansiyeli kayıtlı bilançoyla yeniden hesaplayacak. Dört madde fiyattan bağımsız. #N/A dönen hisselerde günlük İş Yatırım fiyatı kullanılır. Kullanıcı Google Drive bağlantısı ekleyebilir ya da tabloyu kendisi açar.
+- **Onay bekleyen iş:** `onizleme/canli-fiyat` dalı (hisse fiyatı GOOGLEFINANCE'dan, worker yeniden hesaplar). Onaydan sonra: kullanıcı Google E-Tablolar'da tabloyu açıp "web'de yayınla" CSV adresini verir, adres `wrangler.jsonc` içindeki `FIYAT_CSV_URL`'ye yazılır, dal `main`'e alınır. Bu olmadan canlıda `/api/hisseler` yoktur ve günlük özet görevi `data/sonuc.json`'a düşer.
+- Zamanlanmış görevler: "Hisse Takip günlük özet" (bulut, hafta içi 21:23 TR) ve "Hisse Takip mali tablo" (kullanıcının bilgisayarı, cuma 20:47 TR, sezon/ay kapısıyla). Eski "BIST günlük temel analiz" görevi kapatıldı.
 - Elenen fiyat kaynakları: Fintables (koşullar scraping'i yasaklıyor), Bloomberg HT (robots piyasa verisi yollarını kapatıyor, veriler lisanslı), Google Finance sitesi (resmi API yok).
 - Bekleyen diğer işler: teknik analiz kuralları (kullanıcı verecek), yeni hisseler (`hisse-listesi.md`), altın grafiği için ileride 3 ay seçeneği.
 

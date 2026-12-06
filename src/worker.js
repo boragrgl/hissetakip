@@ -1,7 +1,10 @@
 // Hisse Takip — Cloudflare Worker
 // /api/altin : Altınkaynak'ın herkese açık altın servisinden (https://www.altinkaynak.com/Araclar/Servisler)
 //              gram altın, çeyrek, 22 ayar hurda (TL) ve ons (USD) fiyatlarını döndürür. 60 sn önbellekli.
+// /api/hisseler : bilançodan gelen sonuçlar + Google E-Tablolar (GOOGLEFINANCE) fiyatıyla yeniden hesaplanan F/K, PD/DD, hedef, potansiyel. 60 sn önbellekli.
 // Diğer tüm adresler: site/ klasöründeki statik dosyalar.
+
+import { fiyatlarCsv, yenidenHesapla } from "./hesap.js";
 
 const KAYNAK = "https://static.altinkaynak.com/public/Gold";
 const SECILI = [
@@ -47,10 +50,38 @@ async function altin(req, ctx) {
   return res;
 }
 
+// /api/hisseler : site/data/sonuc.json (günlük İş Yatırım bilançosu) + Google E-Tablolar'daki GOOGLEFINANCE fiyatı.
+// FIYAT_CSV_URL (wrangler.jsonc) boşsa ya da tablo okunamazsa sonuc.json olduğu gibi döner (canli: null).
+async function hisseler(req, env, ctx) {
+  const cache = caches.default;
+  const key = new Request(new URL("/api/hisseler", req.url).toString());
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  const dosya = await env.ASSETS.fetch(new Request(new URL("/data/sonuc.json", req.url)));
+  if (!dosya.ok) return json({ hata: "sonuc.json okunamadı" }, 502);
+  const D = await dosya.json();
+  let govde = { ...D, meta: { ...D.meta, canli: null } };
+  if (env.FIYAT_CSV_URL) {
+    try {
+      const up = await fetch(env.FIYAT_CSV_URL, { headers: { accept: "text/csv" }, redirect: "follow" });
+      if (!up.ok) throw new Error(`Tablo yanıtı ${up.status}`);
+      const { fiyatlar, eksik } = fiyatlarCsv(await up.text());
+      if (!Object.keys(fiyatlar).length) throw new Error("Tabloda geçerli fiyat yok");
+      govde = yenidenHesapla(D, fiyatlar, { kaynak: "Google Finans", guncelleme: new Date().toISOString(), tablo_eksik: eksik });
+    } catch (e) {
+      govde = { ...D, meta: { ...D.meta, canli: null, canli_hata: String(e.message || e) } };
+    }
+  }
+  const res = json(govde, 200, { "cache-control": "public, max-age=60" });
+  ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
+
 export default {
   async fetch(req, env, ctx) {
     const { pathname } = new URL(req.url);
     if (pathname === "/api/altin") return altin(req, ctx);
+    if (pathname === "/api/hisseler") return hisseler(req, env, ctx);
     return env.ASSETS.fetch(req);
   },
 };
