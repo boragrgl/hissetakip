@@ -11,8 +11,6 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="stil.css">
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/data/*"}}]},"eagerness":"moderate"}]}</script>
 <style>
@@ -71,8 +69,17 @@ aside h3{font-size:13px;font-weight:600;color:var(--soft);text-transform:none;ma
 details summary{cursor:pointer;font-size:15px;font-weight:500;color:var(--blue);margin-top:18px}
 .tech{background:var(--card2);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--soft)}
 .empty{padding:24px 0;color:var(--soft)}
+.esit{font-size:13px;color:var(--soft);margin:0 2px 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:30px}
+.esit input{font:inherit;font-size:16px;min-height:32px;padding:3px 10px;border:0;border-radius:8px;background:var(--fill);color:var(--ink);width:12em}
+.ekb{font:inherit;font-size:13px;font-weight:500;min-height:30px;min-width:30px;padding:3px 10px;border:0;border-radius:8px;cursor:pointer;background:var(--fill);color:var(--ink);white-space:nowrap}
+.ekb.ekle{background:var(--blue);color:#fff}
+.ekb.var{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green)}
+.ekb:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 50%,transparent);outline-offset:2px}
+.act{margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.act .ekb{font-size:14px;min-height:34px;padding:5px 14px}
+.nm{display:block;font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:15em}
 @media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){table{font-size:14px}th,td{padding:9px 3px}.sq{width:14px;height:14px}.pot{display:none}.pc b{min-width:0}.badge{padding:2px 7px;font-size:12px}.hide-s{display:none}.show-s{display:inline}.sek{max-width:7em}#q{width:100%}.tablo{padding:4px 6px}aside{padding:18px}}
+@media(max-width:600px){.nm{max-width:9em}table{font-size:14px}th,td{padding:9px 3px}.sq{width:14px;height:14px}.pot{display:none}.pc b{min-width:0}.badge{padding:2px 7px;font-size:12px}.hide-s{display:none}.show-s{display:inline}.sek{max-width:7em}#q{width:100%}.tablo{padding:4px 6px}aside{padding:18px}}
 </style>
 </head>
 <body>
@@ -89,16 +96,18 @@ details summary{cursor:pointer;font-size:15px;font-weight:500;color:var(--blue);
   <div class="main">
     <section>
       <div class="tools" id="tools">
-        <div class="chips" id="chips"></div>
+        <div class="chips" id="gorunum" role="group" aria-label="Görünüm"></div>
+        <div class="chips" id="chips" role="group" aria-label="Karar filtresi"></div>
         <input id="q" type="search" placeholder="Hisse ara" aria-label="Hisse ara">
       </div>
+      <div class="esit" id="esit" aria-live="polite"></div>
       <div class="tablo"><div class="scroll">
         <table id="tbl">
-          <thead><tr><th>Hisse</th><th class="c" title="Net işletme sermayesi">NİS</th><th class="c" title="Nakit durumu">Nakit</th><th class="c" title="Mali yapı">Mali</th><th class="c" title="Kârlılık (FAVÖK marjı)">Kâr</th><th class="c hide-s" title="Bedelsiz potansiyeli">★</th><th>Karar</th><th class="r"><span class="hide-s">Potansiyel</span><span class="show-s">Pot.</span></th></tr></thead>
+          <thead id="thead"></thead>
           <tbody id="rows"></tbody>
         </table>
       </div></div>
-      <div class="legend"><span><i class="sq ok"></i>geçti</span><span><i class="sq mid"></i>sınırda / dengeli</span><span><i class="sq no"></i>kaldı / güçsüz</span><span><i class="sq na"></i>hesaplanamadı</span><span>★ bedelsiz potansiyeli</span></div>
+      <div class="legend" id="legend"><span><i class="sq ok"></i>geçti</span><span><i class="sq mid"></i>sınırda / dengeli</span><span><i class="sq no"></i>kaldı / güçsüz</span><span><i class="sq na"></i>hesaplanamadı</span><span>★ bedelsiz potansiyeli</span></div>
     </section>
     <aside id="sheet" aria-live="polite"><p class="empty">Ayrıntı için bir hisse seç.</p></aside>
   </div>
@@ -106,33 +115,67 @@ details summary{cursor:pointer;font-size:15px;font-weight:500;color:var(--blue);
 
 <footer id="foot"><div class="wrap"><div>Kaynak: İş Yatırım mali tablolar ve oranlar. </div><p class="yt"><b>Yatırım tavsiyesi değildir.</b> Bu sitedeki hiçbir bilgi yatırım danışmanlığı, al-sat önerisi ya da emir niteliği taşımaz. Sonuçlar belirlenen kuralların mekanik uygulamasıdır; veriler gecikmeli, eksik ya da hatalı olabilir. Karar vermeden önce kendi araştırmanı yap, gerekirse yetkili bir kuruluştan destek al.</p></div></footer>
 
+<script src="ortak.js"></script>
 <script>
 {
 const KAT = {"ALIM ADAYI":["b-al","Alım adayı"],"KOŞULLU":["b-ko","Koşullu"],"İZLEME (BSA FIRSATI)":["b-iz","İzleme"],"UZAK DUR":["b-uz","Uzak dur"],"VERİ YOK":["b-yok","Veri yok"]};
 const FILTERS = [["all","Tümü"],["ALIM ADAYI","Alım adayı"],["KOŞULLU","Koşullu"],["İZLEME (BSA FIRSATI)","İzleme"],["UZAK DUR","Uzak dur"]];
-const tr = (x,d=0)=>x==null||isNaN(x)?"—":x.toLocaleString("tr-TR",{minimumFractionDigits:d,maximumFractionDigits:d});
-const pc = (x,d=0)=>x==null?"—":(x<0?"-%":"%")+tr(Math.abs(x)*100,d);
+const KAPSAM_DISI = new Set(["Bankacılık","Sigorta","Aracı Kurumlar"]);  // yöntem kapsamı dışı (yontem.md)
+const { tr, pc, esc, izleme } = HT;
 const mn = x=>{if(x==null)return"—";const a=Math.abs(x);return a>=1e9?tr(x/1e9,2)+" mr":a>=1e6?tr(x/1e6,1)+" mn":tr(x)};
-const esc = s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const cls = v=>({"GEÇTİ":"ok","GÜÇLÜ":"ok","SINIRDA":"mid","DENGELİ":"mid","KALDI":"no","GÜÇSÜZ":"no"}[v]||"na");
-let D=null, filt="all", sel=null;
+const $ = id=>document.getElementById(id);
+let D=null, K=null, filt="all", sel=null, view="liste", LS=new Set(), AN=new Map(), KM=new Map(), durum="cihaz", uyari="";
 
 function sq(v,t){return `<i class="sq ${cls(v)}" title="${esc(t+": "+(v||"?"))}"></i>`}
 function bonus(r){return r.bonus==="ZİRVE"?"★★":r.bonus==="GÜÇLÜ"?"★":r.bonus==="VAR"?"☆":""}
 function potBar(p){if(p==null)return"";const v=Math.max(-1,Math.min(1,p)),w=Math.abs(v)*50;
   return `<div class="pot" title="${pc(p)}"><span class="z"></span><i style="left:${v<0?50-w:50}%;width:${w}%;background:var(--${v<0?"claret":"teal"})"></i></div>`}
+const bilgi = kod => AN.get(kod) || (KM.get(kod) ? {kod, ad:KM.get(kod)[1], sektor:KM.get(kod)[2]} : {kod});
+const bekliyor = kod => KAPSAM_DISI.has((KM.get(kod)||[])[2]) ? "Kapsam dışı" : "Analiz bekliyor";
+function eb(kod, kucuk){ const var_=LS.has(kod);
+  return var_ ? `<button class="ekb var" data-e="${esc(kod)}" title="Listeden çıkar" aria-label="${esc(kod)} hissesini izleme listesinden çıkar">${kucuk?"✓":"✓ Listede"}</button>`
+              : `<button class="ekb ekle" data-e="${esc(kod)}" title="Listeye ekle" aria-label="${esc(kod)} hissesini izleme listesine ekle">${kucuk?"+":"+ Ekle"}</button>`; }
 
-function rows(){
-  const q=document.getElementById("q").value.trim().toLocaleUpperCase("tr");
-  const list=D.sonuclar.filter(r=>(filt==="all"||r.karar===filt)&&(!q||r.kod.includes(q)||(r.ad||"").toLocaleUpperCase("tr").includes(q)));
-  document.getElementById("rows").innerHTML=list.length?list.map(r=>{const k=KAT[r.karar]||["b-yok",r.karar];
+// ---- Tablo
+function listeSatirlari(q){
+  const eslesir=r=>!q||r.kod.includes(q)||(r.ad||"").toLocaleUpperCase("tr").includes(q)||(r.sektor||"").toLocaleUpperCase("tr").includes(q);
+  const analizli=D.sonuclar.filter(r=>LS.has(r.kod)&&(filt==="all"||r.karar===filt)&&eslesir(r));
+  let h=analizli.map(r=>{const k=KAT[r.karar]||["b-yok",r.karar];
     return `<tr tabindex="0" data-k="${esc(r.kod)}" class="${r.kod===sel?"sel":""}">
     <td><span class="kod">${esc(r.kod)}</span><span class="sek">${esc(r.sektor||"")}</span></td>
     <td class="c">${sq(r.m1,"Net işletme sermayesi")}</td><td class="c">${sq(r.m2,"Nakit durumu")}</td><td class="c">${sq(r.m3,"Mali yapı")}</td><td class="c">${sq(r.m4,"Kârlılık")}</td>
     <td class="c hide-s">${bonus(r)}</td><td><span class="badge ${k[0]}">${k[1]}</span></td>
-    <td class="r"><div class="pc">${potBar(r.potansiyel)}<b>${pc(r.potansiyel)}</b></div></td></tr>`}).join(""):`<tr><td colspan="8" class="empty">Bu filtrede hisse yok.</td></tr>`;
+    <td class="r"><div class="pc">${potBar(r.potansiyel)}<b>${pc(r.potansiyel)}</b></div></td><td class="c">${eb(r.kod,true)}</td></tr>`}).join("");
+  if(filt==="all"){
+    const bek=[...LS].filter(k=>!AN.has(k)).map(bilgi).filter(eslesir).sort((a,b)=>a.kod.localeCompare(b.kod));
+    h+=bek.map(r=>`<tr tabindex="0" data-k="${esc(r.kod)}" class="${r.kod===sel?"sel":""}">
+    <td><span class="kod">${esc(r.kod)}</span><span class="sek">${esc(r.sektor||"")}</span></td>
+    <td class="c">${sq(null,"")}</td><td class="c">${sq(null,"")}</td><td class="c">${sq(null,"")}</td><td class="c">${sq(null,"")}</td>
+    <td class="c hide-s"></td><td><span class="badge b-yok">${bekliyor(r.kod)}</span></td><td class="r">—</td><td class="c">${eb(r.kod,true)}</td></tr>`).join("");
+  }
+  return h||`<tr><td colspan="9" class="empty">${LS.size?"Bu filtrede hisse yok.":"İzleme listen boş. “Tüm hisseler” sekmesinden hisse ekleyebilirsin."}</td></tr>`;
+}
+function tumSatirlari(q){
+  const list=K.hisseler.filter(h=>!q||h[0].includes(q)||h[1].toLocaleUpperCase("tr").includes(q)||h[2].toLocaleUpperCase("tr").includes(q));
+  if(!list.length)return `<tr><td colspan="7" class="empty">Eşleşen hisse yok.</td></tr>`;
+  return list.map(h=>{const r=AN.get(h[0]),k=r?(KAT[r.karar]||["b-yok",r.karar]):null,fiyat=r?r.fiyat:h[3],fk=r?r.fk:h[4],pd=r?r.pddd:h[5];
+    return `<tr tabindex="0" data-k="${esc(h[0])}" class="${h[0]===sel?"sel":""}">
+    <td><span class="kod">${esc(h[0])}</span><span class="nm">${esc(h[1])}</span></td>
+    <td class="r">${tr(fiyat,2)}</td><td class="r hide-s">${tr(fk,1)}</td><td class="r hide-s">${tr(pd,2)}</td>
+    <td>${k?`<span class="badge ${k[0]}">${k[1]}</span>`:`<span class="sek">${KAPSAM_DISI.has(h[2])?"Kapsam dışı":esc(h[2])}</span>`}</td>
+    <td class="c">${eb(h[0],true)}</td></tr>`}).join("");
+}
+function rows(){
+  const q=$("q").value.trim().toLocaleUpperCase("tr"), liste=view==="liste";
+  $("thead").innerHTML=liste
+   ?`<tr><th>Hisse</th><th class="c" title="Net işletme sermayesi">NİS</th><th class="c" title="Nakit durumu">Nakit</th><th class="c" title="Mali yapı">Mali</th><th class="c" title="Kârlılık (FAVÖK marjı)">Kâr</th><th class="c hide-s" title="Bedelsiz potansiyeli">★</th><th>Karar</th><th class="r"><span class="hide-s">Potansiyel</span><span class="show-s">Pot.</span></th><th class="c"><span class="hide-s">Liste</span></th></tr>`
+   :`<tr><th>Hisse</th><th class="r">Fiyat</th><th class="r hide-s" title="Fiyat / Kazanç">F/K</th><th class="r hide-s" title="Piyasa değeri / Defter değeri">PD/DD</th><th>Durum</th><th class="c"><span class="hide-s">Liste</span></th></tr>`;
+  $("rows").innerHTML=liste?listeSatirlari(q):tumSatirlari(q);
+  $("chips").hidden=!liste; $("legend").hidden=!liste;
 }
 
+// ---- Yan panel
 function meter(title,val,shown,min,max,marks,state,rule){
   const pos=v=>Math.max(0,Math.min(100,(v-min)/(max-min)*100));
   const fill=val==null?0:pos(val);
@@ -140,13 +183,22 @@ function meter(title,val,shown,min,max,marks,state,rule){
   <div class="bar"><i style="width:${fill}%;background:var(--${cls(state)==="ok"?"teal":cls(state)==="no"?"claret":cls(state)==="mid"?"mid":"soft"})"></i>${marks.map(m=>`<u style="left:${pos(m[0])}%"><span>${m[1]}</span></u>`).join("")}</div>
   <p class="rule">${rule}</p></div>`;
 }
-
+function act(kod){return `<div class="act">${eb(kod,false)}<span class="rule" style="margin:0">${LS.has(kod)?"İzleme listende":"İzleme listende değil"}</span></div>`}
 function sheet(kod){
-  const r=D.sonuclar.find(x=>x.kod===kod), el=document.getElementById("sheet");
-  if(!r){el.innerHTML='<p class="empty">Ayrıntı için bir hisse seç.</p>';return}
+  const r=AN.get(kod), el=$("sheet");
+  if(!r){
+    const m=KM.get(kod);
+    if(!m){el.innerHTML='<p class="empty">Ayrıntı için bir hisse seç.</p>';return}
+    const bek=bekliyor(kod);
+    el.innerHTML=`<h2>${esc(kod)}</h2><div style="font-size:14px;color:var(--soft)">${esc(m[1])} · ${esc(m[2])}${m[6]?" · mali tablo "+esc(m[6]):""}</div>
+    <div class="price"><b>${tr(m[3],2)} TL</b><span class="badge b-yok">${bek}</span><span style="font-size:13px;color:var(--soft)">kapanış fiyatı</span></div>
+    <p class="rule">Şirket F/K ${tr(m[4],1)} · PD/DD ${tr(m[5],2)} (İş Yatırım)</p>`+act(kod)+
+    `<h3>Temel analiz</h3><div class="tech">${bek==="Kapsam dışı"?"Bu sektör (banka, sigorta, aracı kurum) yöntemin kapsamı dışındadır; analiz yapılmaz.":(LS.has(kod)?"Bu hisse izleme listende. Dört madde ve hedef fiyat bir sonraki mali tablo çalışmasında hesaplanır.":"Listeye eklersen dört madde ve hedef fiyat bir sonraki mali tablo çalışmasında hesaplanır.")}</div>`;
+    return;
+  }
   const k=KAT[r.karar]||["b-yok",r.karar], A=D.meta.ayarlar||{};
   let h=`<h2>${esc(r.kod)}</h2><div style="font-size:14px;color:var(--soft)">${esc(r.ad||"")} · ${esc(r.sektor||"")}${r.mali_donem?" · mali tablo "+esc(r.mali_donem):""}</div>
-  <div class="price"><b>${tr(r.fiyat,2)} TL</b><span class="badge ${k[0]}">${k[1]}</span><span style="font-size:13px;color:var(--soft)">${r.fiyat_kaynak==="googlefinance"?"canlı fiyat":"kapanış fiyatı"}</span>${r.hedef?`<span>Hedef ${tr(r.hedef,2)} TL · ${pc(r.potansiyel)}</span>`:""}</div>`;
+  <div class="price"><b>${tr(r.fiyat,2)} TL</b><span class="badge ${k[0]}">${k[1]}</span><span style="font-size:13px;color:var(--soft)">${r.fiyat_kaynak==="googlefinance"?"canlı fiyat":"kapanış fiyatı"}</span>${r.hedef?`<span>Hedef ${tr(r.hedef,2)} TL · ${pc(r.potansiyel)}</span>`:""}</div>`+act(kod);
   if(r.hata){el.innerHTML=h+`<p>${esc(r.hata)}</p>`;return}
   const s=r.sektor_favok_marji, fm=r.favok_marji, fmax=Math.max(0.4,(s||0)*2,(fm||0)*1.1);
   h+=`<h3>Temel analiz maddeleri</h3>`+
@@ -173,32 +225,63 @@ function select(kod,push){
   sel=kod;sheet(kod);
   document.querySelectorAll("#rows tr").forEach(t=>t.classList.toggle("sel",t.dataset.k===kod));
   if(push&&location.hash.slice(1)!==kod)history.replaceState(null,"","#"+kod);
-  if(push&&innerWidth<=900)document.getElementById("sheet").scrollIntoView({behavior:"smooth"});
+  if(push&&innerWidth<=900)$("sheet").scrollIntoView({behavior:"smooth"});
 }
-function fiyatNot(D){const c=D.meta.canli;if(!c)return"Fiyatlar İş Yatırım kapanış fiyatıdır.";
+
+// ---- Başlık, filtreler, eşitleme durumu
+function fiyatNot(D){const c=D.meta.canli;if(!c)return"Analizli hisselerin fiyatı İş Yatırım kapanış fiyatıdır.";
   const t=new Date(c.guncelleme).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
   return `Fiyatlar ${esc(c.kaynak)} (${t}); F/K, PD/DD, hedef ve potansiyel bu fiyatla yeniden hesaplandı.`}
 function head(){
-  const S=D.sonuclar, n=k=>S.filter(r=>r.karar===k).length, al=n("ALIM ADAYI"), p=D.meta.piyasa||{};
+  const S=D.sonuclar.filter(r=>LS.has(r.kod)), n=k=>S.filter(r=>r.karar===k).length, al=n("ALIM ADAYI"), p=D.meta.piyasa||{};
+  const bek=[...LS].filter(k=>!AN.has(k)&&!KAPSAM_DISI.has((KM.get(k)||[])[2])).length;
   const d=new Date(D.meta.asOf);
-  document.getElementById("title").textContent=`${S.length} hisseden ${al} tanesi dört maddeyi de geçiyor`;
-  document.getElementById("lede").textContent=`Bilanço verisi ${d.toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"})} ${d.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})}. ${fiyatNot(D)} Faiz ortamı ${D.meta.faiz_ortami==="yuksek"?"yüksek":"düşük"} varsayılıyor. Bir satıra tıklayınca maddelerin değerleri ve hedef fiyat açılır.`;
-  const best=S.filter(r=>r.karar==="ALIM ADAYI"&&r.potansiyel!=null).sort((a,b)=>b.potansiyel-a.potansiyel)[0];
-  document.getElementById("figs").innerHTML=[[al,"alım adayı"],[n("KOŞULLU"),"koşullu"],[n("İZLEME (BSA FIRSATI)"),"izlemede (bedelli fırsatı)"],[best?`${best.kod} ${pc(best.potansiyel)}`:"—","en yüksek potansiyelli aday"],[`${tr(p.fk,1)} · ${tr(p.pddd,2)}`,"BIST medyanı F/K · PD/DD"]].map(f=>`<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join("");
-  document.getElementById("chips").insertAdjacentHTML("afterbegin",FILTERS.map(f=>`<button class="chip" data-f="${esc(f[0])}" aria-pressed="${f[0]===filt}">${f[1]}${f[0]==="all"?"":" "+n(f[0])}</button>`).join(""));
+  $("title").textContent=LS.size?(S.length?`İzleme listendeki ${S.length} hisseden ${al} tanesi dört maddeyi de geçiyor`:"İzleme listendeki hisseler analiz bekliyor"):"İzleme listen boş";
+  $("lede").textContent=`Bilanço verisi ${d.toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"})} ${d.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})}. ${fiyatNot(D)}${bek?` ${bek} hisse bir sonraki mali tablo çalışmasında analiz edilecek.`:""} Bir satıra tıklayınca ayrıntı açılır.`;
+  $("figs").innerHTML=[[al,"alım adayı"],[n("KOŞULLU"),"koşullu"],[n("İZLEME (BSA FIRSATI)"),"izlemede (bedelli fırsatı)"],[(()=>{const b=S.filter(r=>r.karar==="ALIM ADAYI"&&r.potansiyel!=null).sort((a,b)=>b.potansiyel-a.potansiyel)[0];return b?`${b.kod} ${pc(b.potansiyel)}`:"—"})(),"en yüksek potansiyelli aday"],[`${tr(p.fk,1)} · ${tr(p.pddd,2)}`,"BIST medyanı F/K · PD/DD"]].map(f=>`<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join("");
+  $("chips").innerHTML=FILTERS.map(f=>`<button class="chip" data-f="${esc(f[0])}" aria-pressed="${f[0]===filt}">${f[1]}${f[0]==="all"?"":" "+n(f[0])}</button>`).join("");
+  $("gorunum").innerHTML=`<button class="chip" data-v="liste" aria-pressed="${view==="liste"}">İzleme listem ${LS.size}</button><button class="chip" data-v="tum" aria-pressed="${view==="tum"}">Tüm hisseler ${K.hisseler.length}</button>`;
 }
-function start(data){
-  D=data; head(); rows();
-  document.getElementById("tools").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;filt=b.dataset.f;document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b));rows()});
-  document.getElementById("q").addEventListener("input",rows);
-  const tb=document.getElementById("rows");
-  tb.addEventListener("click",e=>{const t=e.target.closest("tr[data-k]");if(t)select(t.dataset.k,true)});
-  tb.addEventListener("keydown",e=>{const t=e.target.closest("tr[data-k]");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();select(t.dataset.k,true)}});
-  const fromHash=()=>{const h=decodeURIComponent(location.hash.slice(1));select(D.sonuclar.some(r=>r.kod===h)?h:(D.sonuclar[0]||{}).kod,false)};
+function esitYaz(){
+  const el=$("esit"), kayit=document.activeElement&&document.activeElement.id==="ak";
+  if(durum==="sunucu")el.textContent="Liste tüm cihazlarında eşitleniyor.";
+  else if(durum==="anahtar"){ if(kayit)return;
+    el.innerHTML=`<span>${uyari||"Listeyi cihazlar arasında eşitlemek için anahtarı gir."}</span><input id="ak" type="password" placeholder="Eşitleme anahtarı" autocomplete="off" aria-label="Eşitleme anahtarı"><button class="ekb" id="akb">Kaydet</button>`;}
+  else el.textContent="Liste yalnız bu cihazda saklanıyor.";
+}
+const sirali=()=>[...LS].sort();
+async function kaydet(){ durum=await izleme.kaydet(sirali()); esitYaz(); }
+function toggle(kod){
+  LS.has(kod)?LS.delete(kod):LS.add(kod);
+  head(); rows(); sheet(sel||kod); if(sel&&sel!==kod)sheet(sel);
+  kaydet();
+}
+
+function start(d,k,l){
+  D=d; K=k; AN=new Map(D.sonuclar.map(r=>[r.kod,r])); KM=new Map(K.hisseler.map(h=>[h[0],h]));
+  LS=new Set(l.liste||D.sonuclar.map(r=>r.kod)); durum=l.durum;   // hiç kaydedilmemişse analizli hisselerle başla
+  head(); rows(); esitYaz();
+  $("tools").addEventListener("click",e=>{
+    const v=e.target.closest("[data-v]"); if(v){view=v.dataset.v;head();rows();return}
+    const b=e.target.closest("[data-f]"); if(b){filt=b.dataset.f;head();rows()}});
+  $("q").addEventListener("input",rows);
+  document.addEventListener("click",e=>{
+    const t=e.target.closest("[data-e]"); if(t){e.stopPropagation();toggle(t.dataset.e);return}
+    if(e.target.id==="akb"){const v=$("ak").value.trim();if(!v)return;izleme.anahtarKoy(v);uyari="";
+      izleme.kaydet(sirali()).then(x=>{durum=x;if(x!=="sunucu")uyari="Anahtar kabul edilmedi, tekrar dene.";esitYaz()})}
+  },true);
+  const tb=$("rows");
+  tb.addEventListener("click",e=>{if(e.target.closest("[data-e]"))return;const t=e.target.closest("tr[data-k]");if(t)select(t.dataset.k,true)});
+  tb.addEventListener("keydown",e=>{const t=e.target.closest("tr[data-k]");if(t&&e.target===t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();select(t.dataset.k,true)}});
+  const fromHash=()=>{const h=decodeURIComponent(location.hash.slice(1));
+    const ilk=D.sonuclar.find(r=>LS.has(r.kod))||[...LS].map(bilgi)[0]||D.sonuclar[0]||{};
+    select(AN.has(h)||KM.has(h)?h:ilk.kod,false)};
   addEventListener("hashchange",fromHash); fromHash();
 }
-if(window.__TA_DATA__)start(window.__TA_DATA__);
-else fetch(window.HT_HISSE||"api/hisseler").then(r=>r.ok?r.json():Promise.reject()).then(j=>j&&j.sonuclar?j:Promise.reject()).catch(()=>fetch("data/sonuc.json").then(r=>r.json())).then(start).catch(()=>{document.getElementById("lede").textContent="Veri dosyası (data/sonuc.json) okunamadı."});
+const j=(u)=>fetch(u).then(r=>r.ok?r.json():Promise.reject());
+const hisseVeri=()=>window.__TA_DATA__?Promise.resolve(window.__TA_DATA__):j(window.HT_HISSE||"api/hisseler").then(x=>x&&x.sonuclar?x:Promise.reject()).catch(()=>j("data/sonuc.json"));
+const kodVeri=()=>window.__TA_KODLAR__?Promise.resolve(window.__TA_KODLAR__):j("data/kodlar.json");
+Promise.all([hisseVeri(),kodVeri(),izleme.yukle()]).then(([d,k,l])=>start(d,k,l)).catch(()=>{$("lede").textContent="Veri dosyası okunamadı (data/sonuc.json, data/kodlar.json)."});
 }
 </script>
 </body>

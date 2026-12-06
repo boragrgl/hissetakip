@@ -1,4 +1,4 @@
-// Hisse Takip — ortak yardımcılar (biçimlendirme + altın verisi)
+// Hisse Takip — ortak yardımcılar (biçimlendirme + altın verisi + izleme listesi)
 window.HT = (() => {
   const tr = (x, d = 0) => x == null || isNaN(x) ? "—" : x.toLocaleString("tr-TR", { minimumFractionDigits: d, maximumFractionDigits: d });
   const pc = (x, d = 0) => x == null ? "—" : (x < 0 ? "-%" : "%") + tr(Math.abs(x) * 100, d);
@@ -71,5 +71,37 @@ window.HT = (() => {
     return p.t.toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
   }
   const degisimHtml = d => d == null ? `<span class="pct">—</span>` : `<span class="pct ${d >= 0 ? "up" : "down"}">${d < 0 ? "-" : ""}%${tr(Math.abs(d) * 100, 2)}</span>`;
-  return { tr, pc, esc, parseTR, TURLER, tur, para, altin, seri, degisim, gunAraligi, son, altinYukle, zaman, degisimHtml };
+  // İzleme listesi. Kaynak: /api/liste (Cloudflare KV, tüm cihazlarda aynı). Sunucu yoksa ya da yazma anahtarı girilmediyse liste bu cihazda (localStorage) tutulur.
+  // durum: "sunucu" (eşitleniyor) | "anahtar" (sunucu var ama yazma anahtarı gerekli) | "cihaz" (yalnız bu cihazda)
+  const izleme = (() => {
+    const LS = "ht_liste", AK = "ht_anahtar", api = window.HT_LISTE ?? "api/liste";  // HT_LISTE = "" → sunucuya hiç sorma (yan panel)
+    let durum = "cihaz", sunucuVar = false;
+    const oku = () => { try { const o = JSON.parse(localStorage.getItem(LS)); return Array.isArray(o && o.liste) ? o.liste : null; } catch (e) { return null; } };
+    const yaz = l => { try { localStorage.setItem(LS, JSON.stringify({ liste: l })); } catch (e) {} };
+    const anahtar = () => { try { return localStorage.getItem(AK) || ""; } catch (e) { return ""; } };
+    async function yukle() {
+      if (api) {
+        try {
+          const r = await fetch(api, { cache: "no-store" });
+          if (r.ok) {
+            const j = await r.json(); sunucuVar = true; durum = anahtar() ? "sunucu" : "anahtar";
+            if (j && Array.isArray(j.liste)) { yaz(j.liste); return { liste: j.liste, durum }; }
+          }
+        } catch (e) {}
+      }
+      return { liste: oku(), durum };  // liste null = hiç kaydedilmemiş (sayfa analizli hisselerle başlatır)
+    }
+    async function kaydet(liste) {
+      yaz(liste);
+      if (!sunucuVar) return (durum = "cihaz");
+      if (!anahtar()) return (durum = "anahtar");
+      try {
+        const r = await fetch(api, { method: "PUT", headers: { "content-type": "application/json", "x-anahtar": anahtar() }, body: JSON.stringify({ liste }) });
+        return (durum = r.ok ? "sunucu" : r.status === 401 ? "anahtar" : "cihaz");
+      } catch (e) { return (durum = "cihaz"); }
+    }
+    const anahtarKoy = k => { try { localStorage.setItem(AK, k.trim()); } catch (e) {} };
+    return { yukle, kaydet, anahtarKoy, get durum() { return durum; } };
+  })();
+  return { tr, pc, esc, parseTR, izleme, TURLER, tur, para, altin, seri, degisim, gunAraligi, son, altinYukle, zaman, degisimHtml };
 })();

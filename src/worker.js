@@ -2,6 +2,8 @@
 // /api/altin : Altınkaynak'ın herkese açık altın servisinden (https://www.altinkaynak.com/Araclar/Servisler)
 //              gram altın, çeyrek, 22 ayar hurda (TL) ve ons (USD) fiyatlarını döndürür. 60 sn önbellekli.
 // /api/hisseler : bilançodan gelen sonuçlar + Google E-Tablolar (GOOGLEFINANCE) fiyatıyla yeniden hesaplanan F/K, PD/DD, hedef, potansiyel. 60 sn önbellekli.
+// /api/liste : izleme listesi (Cloudflare KV, bağlama adı LISTE). GET herkese açık (yalnız hisse kodları), PUT `x-anahtar` başlığıyla
+//              ANAHTAR sırrına (Cloudflare panelinde tanımlanır) eşit olmalı. KV ya da ANAHTAR yoksa site listeyi yalnız cihazda tutar.
 // Diğer tüm adresler: site/ klasöründeki statik dosyalar.
 
 import { fiyatlarCsv, yenidenHesapla } from "./hesap.js";
@@ -77,11 +79,35 @@ async function hisseler(req, env, ctx) {
   return res;
 }
 
+// İzleme listesi: {liste:[KOD,...]|null, guncelleme}. null = hiç kaydedilmemiş (site, analizli hisselerle başlatır).
+async function liste(req, env) {
+  const yok = { "cache-control": "no-store" };
+  if (!env.LISTE) return json({ hata: "KV bağlı değil" }, 503, yok);
+  if (req.method === "GET") {
+    const v = await env.LISTE.get("liste", "json");
+    return json(v || { liste: null, guncelleme: null }, 200, yok);
+  }
+  if (req.method === "PUT") {
+    if (!env.ANAHTAR) return json({ hata: "ANAHTAR tanımlı değil" }, 503, yok);
+    if (req.headers.get("x-anahtar") !== env.ANAHTAR) return json({ hata: "Anahtar yanlış" }, 401, yok);
+    let g;
+    try { g = await req.json(); } catch { return json({ hata: "Geçersiz JSON" }, 400, yok); }
+    const l = g && g.liste;
+    if (!Array.isArray(l) || l.length > 700 || !l.every((k) => typeof k === "string" && /^[A-Z0-9]{3,8}$/.test(k)))
+      return json({ hata: "Liste geçersiz" }, 400, yok);
+    const kayit = { liste: [...new Set(l)], guncelleme: new Date().toISOString() };
+    await env.LISTE.put("liste", JSON.stringify(kayit));
+    return json(kayit, 200, yok);
+  }
+  return json({ hata: "Yöntem desteklenmiyor" }, 405, { ...yok, allow: "GET, PUT" });
+}
+
 export default {
   async fetch(req, env, ctx) {
     const { pathname } = new URL(req.url);
     if (pathname === "/api/altin") return altin(req, ctx);
     if (pathname === "/api/hisseler") return hisseler(req, env, ctx);
+    if (pathname === "/api/liste") return liste(req, env);
     return env.ASSETS.fetch(req);
   },
 };

@@ -10,5 +10,6 @@ GUN="$(python3 -c "import json,sys;from datetime import datetime;from zoneinfo i
 cp "$TMP/sonuc.json" site/data/sonuc.json                 # sitenin okuduğu veri
 mkdir -p site/data/gecmis && cp "$TMP/sonuc.json" "site/data/gecmis/$GUN.json"   # günlük arşiv
 cp "$TMP/rapor.md" raporlar/son-rapor.md
+python3 robot/kodlar_uret.py "$VERI" > /dev/null          # tüm BIST kodları tablosu (site/data/kodlar.json)
 python3 robot/build_site.py site/data/sonuc.json site > /dev/null   # site/hisse-takip.html (veri gömülü, yan panel için)
 echo "tamam: $GUN"

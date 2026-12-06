@@ -2,6 +2,9 @@
 // /api/* istekleri src/worker.js'e, diğer her şey site/ klasöründeki statik dosyalara gider.
 // FIYAT_CSV_URL: Google E-Tablolar'da "Dosya > Paylaş > Web'de yayınla > CSV" ile alınan adres (herkese açık, gizli değil).
 // Boşsa /api/hisseler canlı fiyat kullanmaz, İş Yatırım kapanış fiyatıyla çalışır.
+// LISTE: izleme listesinin tutulduğu KV. Kimliği (id) yazılmadı; wrangler ilk dağıtımda kendisi oluşturur
+// (wrangler 4.45+). Olmazsa Cloudflare panelinde KV oluşturup id buraya yazılır.
+// ANAHTAR: listeyi değiştirme parolası; kodda değil, Cloudflare panelinde Variables and Secrets altında sır olarak tanımlanır.
 {
   "name": "hissetakip",
   "main": "src/worker.js",
@@ -13,5 +16,6 @@
   },
   "vars": {
     "FIYAT_CSV_URL": ""
-  }
+  },
+  "kv_namespaces": [{ "binding": "LISTE" }]
 }

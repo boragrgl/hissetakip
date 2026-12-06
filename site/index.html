@@ -11,8 +11,6 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="stil.css">
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/data/*"}}]},"eagerness":"moderate"}]}</script>
 <style>
@@ -93,15 +91,16 @@ altinYukle(ciz);
 // En iyi 5 hisse: önce karar sırası (alım adayı → koşullu → izleme → uzak dur), sonra potansiyel
 const SIRA = { "ALIM ADAYI": 0, "KOŞULLU": 1, "İZLEME (BSA FIRSATI)": 2, "UZAK DUR": 3, "VERİ YOK": 4 };
 const KAT = { "ALIM ADAYI": ["b-al", "Alım adayı"], "KOŞULLU": ["b-ko", "Koşullu"], "İZLEME (BSA FIRSATI)": ["b-iz", "İzleme"], "UZAK DUR": ["b-uz", "Uzak dur"], "VERİ YOK": ["b-yok", "Veri yok"] };
-fetch(window.HT_HISSE || "api/hisseler").then(r => r.ok ? r.json() : Promise.reject()).then(j => j && j.sonuclar ? j : Promise.reject()).catch(() => fetch("data/sonuc.json").then(r => r.json())).then(D => {
-  const S = D.sonuclar, n = k => S.filter(r => r.karar === k).length, d = new Date(D.meta.asOf);
+const hisseVeri = fetch(window.HT_HISSE || "api/hisseler").then(r => r.ok ? r.json() : Promise.reject()).then(j => j && j.sonuclar ? j : Promise.reject()).catch(() => fetch("data/sonuc.json").then(r => r.json()));
+Promise.all([hisseVeri, HT.izleme.yukle()]).then(([D, L]) => {
+  const S = L.liste ? D.sonuclar.filter(r => L.liste.includes(r.kod)) : D.sonuclar, n = k => S.filter(r => r.karar === k).length, d = new Date(D.meta.asOf);
   const en = [...S].sort((a, b) => (SIRA[a.karar] ?? 9) - (SIRA[b.karar] ?? 9) || (b.potansiyel ?? -9) - (a.potansiyel ?? -9)).slice(0, 5);
   document.getElementById("hisse-liste").innerHTML = bas("Hisse", "Karar", "Potansiyel") + en.map(r => {
     const k = KAT[r.karar] || ["b-yok", r.karar], p = r.potansiyel;
     return `<a class="sat" href="hisseler.html#${encodeURIComponent(r.kod)}"><span class="ad">${esc(r.kod)}<span>${esc(r.ad || r.sektor || "")}</span></span><span class="r"><span class="badge ${k[0]}">${k[1]}</span></span><span class="r"><span class="pct ${p == null ? "" : p >= 0 ? "up" : "down"}">${pc(p)}</span></span></a>`;
   }).join("");
   document.getElementById("h-zaman").textContent = D.meta.canli ? "canlı fiyat · " + new Date(D.meta.canli.guncelleme).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString("tr-TR", { day: "numeric", month: "short" });
-  document.getElementById("h-ozet").textContent = `${S.length} hisseden ${n("ALIM ADAYI")} tanesi dört maddeyi de geçiyor · ${n("KOŞULLU")} koşullu · ${n("İZLEME (BSA FIRSATI)")} izlemede`;
+  document.getElementById("h-ozet").textContent = S.length ? `İzleme listendeki ${S.length} analizli hisseden ${n("ALIM ADAYI")} tanesi dört maddeyi de geçiyor · ${n("KOŞULLU")} koşullu · ${n("İZLEME (BSA FIRSATI)")} izlemede` : "İzleme listende analizli hisse yok. Hisse Senetleri sayfasından ekleyebilirsin.";
 }).catch(() => { document.getElementById("h-ozet").textContent = "Hisse verisi okunamadı."; });
 }
 </script>

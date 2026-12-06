@@ -15,7 +15,7 @@ KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(KOK, "site")
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(KOK), "hisse-panel")
 DOSYALAR = ["index.html", "altin.html", "hisseler.html", "stil.css", "ortak.js", "icon.svg",
-            "data/sonuc.json", "data/altin-gecmis.json"]
+            "data/sonuc.json", "data/kodlar.json", "data/altin-gecmis.json"]
 ADLAR = {"GA": "Gram altın", "C": "Çeyrek altın", "B_T": "22 ayar hurda", "XAUUSD": "Ons altın"}
 
 shutil.rmtree(OUT, ignore_errors=True)
@@ -23,11 +23,11 @@ for d in DOSYALAR:
     os.makedirs(os.path.dirname(os.path.join(OUT, d)), exist_ok=True)
     shutil.copyfile(os.path.join(SITE, d), os.path.join(OUT, d))
 
-# Sayfalar canlı fiyatı api/altin yerine api/altin.json'dan okusun
+# Sayfalar canlı fiyatı api/altin yerine api/altin.json'dan okusun; izleme listesi yan panelde yalnız tarayıcıda tutulur (HT_LISTE boş = sunucuya sorma)
 for sayfa in ["index.html", "altin.html", "hisseler.html"]:
     p = os.path.join(OUT, sayfa)
     s = open(p, encoding="utf-8").read()
-    s = s.replace('<script src="ortak.js"></script>', '<script>window.HT_API="api/altin.json";window.HT_HISSE="api/hisseler.json"</script>\n<script src="ortak.js"></script>')
+    s = s.replace('<script src="ortak.js"></script>', '<script>window.HT_API="api/altin.json";window.HT_HISSE="api/hisseler.json";window.HT_LISTE=""</script>\n<script src="ortak.js"></script>')
     open(p, "w", encoding="utf-8").write(s)
 
 # Son Altınkaynak kaydından (kaynak alanı olmayan) api/altin.json üret
