@@ -33,7 +33,7 @@ async function altin(req, ctx) {
   if (hit) return hit;
   let up;
   try {
-    up = await fetch(KAYNAK, { headers: { accept: "application/json" } });
+    up = await fetch(KAYNAK, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(3000) });  // kaynak takılırsa sayfa beklemesin; site son bilinen fiyatı gösterir
   } catch (e) {
     return json({ hata: "Altınkaynak'a ulaşılamadı" }, 502);
   }
@@ -63,7 +63,7 @@ async function hisseler(req, env, ctx) {
   let govde = { ...D, meta: { ...D.meta, canli: null } };
   if (env.FIYAT_CSV_URL) {
     try {
-      const up = await fetch(env.FIYAT_CSV_URL, { headers: { accept: "text/csv" }, redirect: "follow" });
+      const up = await fetch(env.FIYAT_CSV_URL, { headers: { accept: "text/csv" }, redirect: "follow", signal: AbortSignal.timeout(2500), cf: { cacheTtl: 60, cacheEverything: true } });  // tablo yavaşsa İş Yatırım fiyatına düş
       if (!up.ok) throw new Error(`Tablo yanıtı ${up.status}`);
       const { fiyatlar, eksik } = fiyatlarCsv(await up.text());
       if (!Object.keys(fiyatlar).length) throw new Error("Tabloda geçerli fiyat yok");

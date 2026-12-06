@@ -12,8 +12,9 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="stil.css">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/data/*"}}]},"eagerness":"moderate"}]}</script>
 <style>
 /* Hisse senetleri: tablo kartı + ayrıntı kartı (Apple tarzı) */
 :root{--teal:var(--green);--claret:var(--red);--mid:var(--orange);--rule:var(--line);--panel:var(--card2)}
@@ -103,7 +104,7 @@ details summary{cursor:pointer;font-size:15px;font-weight:500;color:var(--blue);
   </div>
 </main>
 
-<footer id="foot"><div class="wrap"><div>Kaynak: İş Yatırım mali tablolar ve oranlar. Belirlenen kuralların mekanik uygulamasıdır; yatırım tavsiyesi değildir.</div></div></footer>
+<footer id="foot"><div class="wrap"><div>Kaynak: İş Yatırım mali tablolar ve oranlar. </div><p class="yt"><b>Yatırım tavsiyesi değildir.</b> Bu sitedeki hiçbir bilgi yatırım danışmanlığı, al-sat önerisi ya da emir niteliği taşımaz. Sonuçlar belirlenen kuralların mekanik uygulamasıdır; veriler gecikmeli, eksik ya da hatalı olabilir. Karar vermeden önce kendi araştırmanı yap, gerekirse yetkili bir kuruluştan destek al.</p></div></footer>
 
 <script>
 {
@@ -197,7 +198,7 @@ function start(data){
   addEventListener("hashchange",fromHash); fromHash();
 }
 if(window.__TA_DATA__)start(window.__TA_DATA__);
-else fetch(window.HT_HISSE||"api/hisseler",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>j&&j.sonuclar?j:Promise.reject()).catch(()=>fetch("data/sonuc.json",{cache:"no-store"}).then(r=>r.json())).then(start).catch(()=>{document.getElementById("lede").textContent="Veri dosyası (data/sonuc.json) okunamadı."});
+else fetch(window.HT_HISSE||"api/hisseler").then(r=>r.ok?r.json():Promise.reject()).then(j=>j&&j.sonuclar?j:Promise.reject()).catch(()=>fetch("data/sonuc.json").then(r=>r.json())).then(start).catch(()=>{document.getElementById("lede").textContent="Veri dosyası (data/sonuc.json) okunamadı."});
 }
 </script>
 </body>

@@ -8,7 +8,7 @@ Yanıtlar Türkçe. Kullanıcı: boragrgl. Commit author: `boragrgl <ibit_@hotma
 - Kurallar `yontem.md` ile `robot/temel_analiz.py` içindeki `CFG` arasında tutarlı kalmalı. Biri değişirse diğeri de güncellenir.
 - Eşik, yöntem ve site tasarımı değişiklikleri **kullanıcı onayı olmadan yapılmaz**. Günlük veri güncellemesi onaylı akıştır: `site/data/`, `raporlar/` ve `main`'e push.
 - Bankalar, sigorta ve aracı kurumlar yöntem kapsamı dışındadır ("VERİ YOK").
-- Rapor ve site her zaman "yatırım tavsiyesi değildir" notunu taşır.
+- Rapor ve site her zaman "yatırım tavsiyesi değildir" notunu taşır. Sitede her sayfanın dip notunda aynı standart açıklama (`footer .yt`, kalın "Yatırım tavsiyesi değildir." ile başlar) bulunur; yeni bir sayfa eklenirse aynı paragraf konur.
 
 ## Mali tablo akışı (bilgisayarda zamanlanmış görev, cuma 20:47 TR)
 Bilanço sezonunda haftada bir, diğer zamanlarda ayda bir (ayın ilk cuması) çalışır. Sezon pencereleri: 1 Mart–15 Nisan, 25 Nisan–20 Mayıs, 1 Ağustos–15 Eylül, 1–25 Kasım. Pencere dışında ve ayın ilk cuması değilse görev hiçbir şey yapmadan biter.
@@ -30,6 +30,7 @@ Not: sektör medyanları (F/K, PD/DD, FAVÖK marjı) İş Yatırım verisinden g
 - Sayfalar önce `api/hisseler`, olmazsa `data/sonuc.json` okur (yan panelde `window.HT_HISSE` ile api/hisseler.json).
 
 ## Site
+- Hız kuralları: yazı tipi (Google Fonts) sayfayı engellemez (`media=print` + onload). Altın verisi ve canlı fiyat paralel istenir, son bilinen canlı fiyat `localStorage`'da (`ht_altin_canli`) tutulur ve sayfa geçişinde hemen gösterilir. Tarih biçimleyici tek sefer kurulur (`gunFmt`), geçmiş seri `gecmisTaban` içinde önbelleğe alınır. Çünkü `altin-gecmis.json` saatlik büyür (yılda ~6.000 kayıt) ve eski kod her çizimde kayıt sayısıyla orantılı yavaşlıyordu. Veri fetch'lerinde `no-store` kullanılmaz (yalnız canlı `api/altin`). Sayfalar `speculationrules` ile üst menü bağlantılarını önceden yükler, `@view-transition` ile yumuşak geçiş yapar. Worker dış kaynaklara zaman aşımıyla gider (Altınkaynak 3 sn, E-Tablo 2,5 sn).
 - Tasarım Apple tarzı: ortak stiller `site/stil.css`, ortak altın kodu `site/ortak.js`. Üst menü: Ana sayfa · Altın · Hisse Senetleri.
 - `site/index.html` ana sayfa: iki eşit kart. Solda "Altın fiyatları" tablosu (çeyrek, gram, 22 ayar hurda, ons; alış/satış/%), satıra tıklayınca `altin.html#KOD` açılır. Sağda en iyi 5 hisse (karar sırası, sonra potansiyel) ve özet satırı. Grafik ana sayfada yok, ok işaretleri yok.
 - `site/altin.html` altın ayrıntı sayfası: sol üstte tür adı, sağ üstte Çeyrek/Gram/Hurda/Ons seçici (varsayılan çeyrek). Alış/Satış(+%)/Yüksek/Düşük kutuları, düşük–yüksek çubuğu, 1 aylık grafik. Yüksek/düşük, son günün Altınkaynak kayıtlarından hesaplanır (servis vermiyor).

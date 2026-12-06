@@ -11,8 +11,9 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="stil.css">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/data/*"}}]},"eagerness":"moderate"}]}</script>
 <style>
 /* Altın ayrıntı: başlık + büyük fiyat, yanında Alış/Satış/Yüksek/Düşük kutuları, gün içi aralık çubuğu, 1 aylık grafik */
 .ust{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
@@ -70,7 +71,7 @@
   </section>
 </main>
 
-<footer><div class="wrap"><div>Altın: Altınkaynak (canlı ve saatlik kayıt); 22 Kasım öncesi günlük kapanışlar yüklenen dosyadan. Yatırım tavsiyesi değildir.</div></div></footer>
+<footer><div class="wrap"><div>Altın: Altınkaynak (canlı ve saatlik kayıt); 22 Kasım öncesi günlük kapanışlar yüklenen dosyadan. </div><p class="yt"><b>Yatırım tavsiyesi değildir.</b> Bu sitedeki hiçbir bilgi yatırım danışmanlığı, al-sat önerisi ya da emir niteliği taşımaz. Sonuçlar belirlenen kuralların mekanik uygulamasıdır; veriler gecikmeli, eksik ya da hatalı olabilir. Karar vermeden önce kendi araştırmanı yap, gerekirse yetkili bir kuruluştan destek al.</p></div></footer>
 
 <script src="ortak.js"></script>
 <script>
@@ -143,7 +144,7 @@ svg.addEventListener("pointermove", imlec); svg.addEventListener("pointerleave",
 $("turler").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; sec = b.dataset.k; history.replaceState(null, "", "#" + sec); ust(); grafik(); });
 addEventListener("hashchange", () => { const h = location.hash.slice(1); if (TURLER.some(t => t[0] === h)) { sec = h; ust(); grafik(); } });
 const ro = new ResizeObserver(grafik); ro.observe(svg);
-altinYukle(() => { ust(); grafik(); });
+altinYukle(() => { ust(); if (HT.altin.histHazir) grafik(); });
 }
 </script>
 </body>

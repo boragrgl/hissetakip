@@ -12,8 +12,9 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="stil.css">
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/api/*"}},{"not":{"href_matches":"/data/*"}}]},"eagerness":"moderate"}]}</script>
 <style>
 /* Ana sayfa: solda altın fiyatları kartı, sağda en iyi hisseler kartı (eşit boy) */
 .ikili{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:24px;align-items:stretch}
@@ -72,7 +73,7 @@
   </div>
 </main>
 
-<footer><div class="wrap"><div>Altın: Altınkaynak. Hisseler: İş Yatırım mali tablolar ve oranlar. Kuralların mekanik uygulamasıdır; yatırım tavsiyesi değildir.</div></div></footer>
+<footer><div class="wrap"><div>Altın: Altınkaynak. Hisseler: İş Yatırım mali tablolar ve oranlar. </div><p class="yt"><b>Yatırım tavsiyesi değildir.</b> Bu sitedeki hiçbir bilgi yatırım danışmanlığı, al-sat önerisi ya da emir niteliği taşımaz. Sonuçlar belirlenen kuralların mekanik uygulamasıdır; veriler gecikmeli, eksik ya da hatalı olabilir. Karar vermeden önce kendi araştırmanı yap, gerekirse yetkili bir kuruluştan destek al.</p></div></footer>
 
 <script src="ortak.js"></script>
 <script>
@@ -92,7 +93,7 @@ altinYukle(ciz);
 // En iyi 5 hisse: önce karar sırası (alım adayı → koşullu → izleme → uzak dur), sonra potansiyel
 const SIRA = { "ALIM ADAYI": 0, "KOŞULLU": 1, "İZLEME (BSA FIRSATI)": 2, "UZAK DUR": 3, "VERİ YOK": 4 };
 const KAT = { "ALIM ADAYI": ["b-al", "Alım adayı"], "KOŞULLU": ["b-ko", "Koşullu"], "İZLEME (BSA FIRSATI)": ["b-iz", "İzleme"], "UZAK DUR": ["b-uz", "Uzak dur"], "VERİ YOK": ["b-yok", "Veri yok"] };
-fetch(window.HT_HISSE || "api/hisseler", { cache: "no-store" }).then(r => r.ok ? r.json() : Promise.reject()).then(j => j && j.sonuclar ? j : Promise.reject()).catch(() => fetch("data/sonuc.json", { cache: "no-store" }).then(r => r.json())).then(D => {
+fetch(window.HT_HISSE || "api/hisseler").then(r => r.ok ? r.json() : Promise.reject()).then(j => j && j.sonuclar ? j : Promise.reject()).catch(() => fetch("data/sonuc.json").then(r => r.json())).then(D => {
   const S = D.sonuclar, n = k => S.filter(r => r.karar === k).length, d = new Date(D.meta.asOf);
   const en = [...S].sort((a, b) => (SIRA[a.karar] ?? 9) - (SIRA[b.karar] ?? 9) || (b.potansiyel ?? -9) - (a.potansiyel ?? -9)).slice(0, 5);
   document.getElementById("hisse-liste").innerHTML = bas("Hisse", "Karar", "Potansiyel") + en.map(r => {

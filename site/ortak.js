@@ -9,13 +9,21 @@ window.HT = (() => {
   const tur = kod => TURLER.find(t => t[0] === kod) || TURLER[0];
   const para = (kod, v) => { const [, , b, d] = tur(kod); return v == null ? "—" : b === "$" ? "$" + tr(v, d) : tr(v, d) + " ₺"; };
   const altin = { hist: [], canli: null };
-  const gunu = t => t.toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" });
+  const gunFmt = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Istanbul" });  // tek sefer kurulur; her çağrıda yeniden kurmak kayıt sayısıyla orantılı yavaşlatıyordu
+  const gunu = t => gunFmt.format(t);
+  let gecmisTaban = {};  // kod -> geçmiş noktalar (bir kez hesaplanır, geçmiş yenilenince sıfırlanır)
 
   // Bir türün zaman serisi: geçmiş kayıtlar + (daha yeniyse) canlı fiyat. tahmini=true → Altınkaynak dışı geçmiş (dosya / EVDS)
-  function seri(kod, gun) {
-    const s = altin.hist.map(k => ({ t: new Date(k.t), a: k[kod]?.[0], s: k[kod]?.[1], tahmini: !!k.kaynak, kaynak: k.kaynak || "altinkaynak" })).filter(p => p.s != null);
+  // Dönen dizi değiştirilmemeli (önbellekten gelir). g = İstanbul gün anahtarı.
+  function tabanSeri(kod) {
+    let b = gecmisTaban[kod];
+    if (!b) b = gecmisTaban[kod] = altin.hist.map(k => { const t = new Date(k.t); return { t, a: k[kod]?.[0], s: k[kod]?.[1], tahmini: !!k.kaynak, kaynak: k.kaynak || "altinkaynak", g: gunu(t) }; }).filter(p => p.s != null);
     const c = altin.canli?.kalemler?.find(x => x.kod === kod), t = parseTR(c?.guncelleme);
-    if (c && c.satis != null && t && (!s.length || t > s[s.length - 1].t)) s.push({ t, a: c.alis, s: c.satis, tahmini: false, kaynak: "altinkaynak" });
+    if (c && c.satis != null && t && (!b.length || t > b[b.length - 1].t)) return [...b, { t, a: c.alis, s: c.satis, tahmini: false, kaynak: "altinkaynak", g: gunu(t) }];
+    return b;
+  }
+  function seri(kod, gun) {
+    const s = tabanSeri(kod);
     if (!gun) return s;
     const sinir = Date.now() - gun * 864e5;
     return s.filter(p => p.t.getTime() >= sinir);
@@ -23,15 +31,16 @@ window.HT = (() => {
   // Son fiyatın bir önceki günün son fiyatına göre değişimi
   function degisim(kod) {
     const s = seri(kod); if (s.length < 2) return null;
-    const son = s[s.length - 1], g = gunu(son.t);
-    let ref = null; for (const p of s) if (gunu(p.t) < g) ref = p;
-    return ref ? son.s / ref.s - 1 : null;
+    const son = s[s.length - 1];
+    for (let i = s.length - 2; i >= 0; i--) if (s[i].g < son.g) return son.s / s[i].s - 1;
+    return null;
   }
   // Son fiyatın olduğu günün en yüksek / en düşük satış fiyatı (Altınkaynak kayıtları + canlı)
   function gunAraligi(kod) {
     const s = seri(kod).filter(p => !p.tahmini); if (!s.length) return null;
-    const g = gunu(s[s.length - 1].t), bugun = s.filter(p => gunu(p.t) === g).map(p => p.s);
-    return { yuksek: Math.max(...bugun), dusuk: Math.min(...bugun), n: bugun.length, gun: s[s.length - 1].t };
+    const son = s[s.length - 1], bugun = [];
+    for (let i = s.length - 1; i >= 0 && s[i].g === son.g; i--) bugun.push(s[i].s);
+    return { yuksek: Math.max(...bugun), dusuk: Math.min(...bugun), n: bugun.length, gun: son.t };
   }
   function son(kod) {
     const c = altin.canli?.kalemler?.find(x => x.kod === kod);
@@ -39,14 +48,23 @@ window.HT = (() => {
     const s = seri(kod).filter(p => !p.tahmini); const p = s[s.length - 1];
     return p ? { a: p.a, s: p.s, t: p.t } : null;
   }
-  async function altinYukle(cb) {
-    try { altin.hist = (await fetch("data/altin-gecmis.json", { cache: "no-store" }).then(r => r.json())).kayitlar || []; } catch (e) { altin.hist = []; }
-    cb();
+  // İki istek aynı anda başlar (eskiden sırayla bekliyordu). Son bilinen canlı fiyat tarayıcıda saklanır, sayfa geçişinde hemen görünür.
+  // cb çağrılırken altin.histHazir=false ise grafik/geçmiş henüz yüklenmemiştir.
+  function altinYukle(cb) {
+    const ANAHTAR = "ht_altin_canli";
+    altin.histHazir = false;
+    try { const o = JSON.parse(localStorage.getItem(ANAHTAR)); if (o && o.kalemler) { altin.canli = o; cb(); } } catch (e) {}
+    fetch("data/altin-gecmis.json").then(r => r.json()).then(j => { altin.hist = j.kayitlar || []; }).catch(() => { altin.hist = []; })
+      .then(() => { gecmisTaban = {}; altin.histHazir = true; cb(); });
     const canli = async () => {
-      try { const r = await fetch(window.HT_API || "api/altin", { cache: "no-store" }); const j = r.ok ? await r.json() : null; altin.canli = j && j.kalemler ? j : null; } catch (e) { altin.canli = null; }
+      try {
+        const r = await fetch(window.HT_API || "api/altin", { cache: "no-store" }), j = r.ok ? await r.json() : null;
+        if (j && j.kalemler) { altin.canli = j; try { localStorage.setItem(ANAHTAR, JSON.stringify(j)); } catch (e) {} }
+      } catch (e) {}
       cb();
     };
-    canli(); setInterval(canli, 60000);
+    canli(); setInterval(() => { if (!document.hidden) canli(); }, 60000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) canli(); });
   }
   function zaman() {
     const p = son("GA"); if (!p || !p.t) return "";
