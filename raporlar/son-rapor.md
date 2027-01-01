@@ -1,26 +1,26 @@
-# Temel Analiz Raporu — 23.11.2026
+# Temel Analiz Raporu — 01.01.2027
 
-Faiz ortamı: **yuksek** · Piyasa medyanı F/K 8,7, PD/DD 0,80, FAVÖK marjı %14,5
+Faiz ortamı: **yuksek** · Piyasa medyanı F/K 8,5, PD/DD 0,80, FAVÖK marjı %14,7
 
 | Hisse | Karar | Fiyat | Hedef | Potansiyel | NİS fazla | Nakit karş. | Özkaynak/Varlık | FAVÖK marjı (sektör) | Özk/Sermaye |
 |---|---|---|---|---|---|---|---|---|---|
-| A1YEN | ALIM ADAYI | 1,36 | 2,71 | %100 | %29 (GEÇTİ) | %111 (GEÇTİ) | %80 (GÜÇLÜ) | %52,8 (%36,8) | 6,3x |
-| BNTAS | ALIM ADAYI | 5,01 | 10,65 | %113 | %414 (GEÇTİ) | %2.003 (GEÇTİ) | %87 (GÜÇLÜ) | %29,7 (%14,5) | 8,0x |
-| SSAAT | ALIM ADAYI | 20,28 | 21,25 | %5 | %164 (GEÇTİ) | %131 (GEÇTİ) | %62 (GÜÇLÜ) | %28,8 (%8,3) | 9,5x |
-| UCAYM | ALIM ADAYI | 11,00 | 7,10 | %-35 | %161 (GEÇTİ) | %291 (GEÇTİ) | %63 (GÜÇLÜ) | %17,4 (%15,2) | 10,6x |
-| EKOS | KOŞULLU | 2,33 | 3,33 | %43 | %103 (GEÇTİ) | %58 (GEÇTİ) | %60 (DENGELİ) | %1,9 (%17,0) | 3,2x |
-| CANTE | KOŞULLU | 0,93 | 1,55 | %67 | %178 (GEÇTİ) | %416 (GEÇTİ) | %92 (GÜÇLÜ) | %-0,5 (%36,8) | 3,3x |
-| NUGYO | KOŞULLU | 6,41 | 8,55 | %33 | %416 (GEÇTİ) | %156.920 (GEÇTİ) | %97 (GÜÇLÜ) | — (%14,5) | 21,6x |
-| NIBAS | KOŞULLU | 2,17 | 0,78 | %-64 | %844 (GEÇTİ) | — (GEÇTİ) | %88 (GÜÇLÜ) | — (%13,7) | 0,9x |
-| BULGS | KOŞULLU | 6,10 | 12,20 | %100 | %9.858 (GEÇTİ) | %13.312 (GEÇTİ) | %100 (GÜÇLÜ) | — (%18,3) | 14,3x |
-| NATEN | İZLEME (BSA FIRSATI) | 2,87 | 11,00 | %283 | %-32 (KALDI) | %2 (KALDI) | %54 (DENGELİ) | %38,5 (%22,4) | 22,9x |
-| KBORU | İZLEME (BSA FIRSATI) | 10,45 | 8,57 | %-18 | %45 (GEÇTİ) | %7 (KALDI) | %38 (GÜÇSÜZ) | %27,0 (%15,2) | 10,4x |
-| AVHOL | İZLEME (BSA FIRSATI) | 25,20 | 18,90 | %-25 | %-8 (KALDI) | %95 (GEÇTİ) | %50 (DENGELİ) | %20,0 (%14,5) | 48,2x |
-| IMASM | İZLEME (BSA FIRSATI) | 1,23 | 4,10 | %233 | %16 (SINIRDA) | %9 (KALDI) | %54 (DENGELİ) | %10,3 (%17,0) | 3,9x |
-| ALKA | İZLEME (BSA FIRSATI) | 4,68 | 1,98 | %-58 | %-9 (KALDI) | %7 (KALDI) | %55 (DENGELİ) | %-0,4 (%10,9) | 3,5x |
-| SAMAT | İZLEME (BSA FIRSATI) | 3,68 | 15,55 | %322 | %-50 (KALDI) | — (GEÇTİ) | %75 (GÜÇLÜ) | %-23,9 (%10,9) | 7,0x |
-| CONSE | UZAK DUR | 1,30 | 1,32 | %1 | %-49 (KALDI) | %26 (KALDI) | %26 (GÜÇSÜZ) | %8,3 (%36,8) | 3,7x |
-| LXGYO | UZAK DUR | 5,14 | 2,57 | %-50 | %21 (GEÇTİ) | %176 (GEÇTİ) | %25 (GÜÇSÜZ) | %-95,1 (%14,5) | 8,7x |
+| A1YEN | ALIM ADAYI | 1,28 | 2,22 | %74 | %29 (GEÇTİ) | %111 (GEÇTİ) | %80 (GÜÇLÜ) | %52,8 (%37,7) | 6,3x |
+| BNTAS | ALIM ADAYI | 5,26 | 10,85 | %106 | %414 (GEÇTİ) | %2.003 (GEÇTİ) | %87 (GÜÇLÜ) | %29,7 (%14,4) | 8,0x |
+| SSAAT | ALIM ADAYI | 21,18 | 20,87 | %-1 | %164 (GEÇTİ) | %131 (GEÇTİ) | %62 (GÜÇLÜ) | %28,8 (%8,3) | 9,5x |
+| UCAYM | ALIM ADAYI | 10,30 | 6,96 | %-32 | %161 (GEÇTİ) | %291 (GEÇTİ) | %63 (GÜÇLÜ) | %17,4 (%15,7) | 10,6x |
+| EKOS | KOŞULLU | 2,53 | 3,16 | %25 | %103 (GEÇTİ) | %58 (GEÇTİ) | %60 (DENGELİ) | %1,9 (%15,7) | 3,2x |
+| CANTE | KOŞULLU | 0,83 | 1,11 | %33 | %178 (GEÇTİ) | %416 (GEÇTİ) | %92 (GÜÇLÜ) | %-0,5 (%37,7) | 3,3x |
+| NUGYO | KOŞULLU | 6,19 | 8,25 | %33 | %416 (GEÇTİ) | %156.920 (GEÇTİ) | %97 (GÜÇLÜ) | — (%14,7) | 21,6x |
+| NIBAS | KOŞULLU | 2,18 | 0,78 | %-64 | %844 (GEÇTİ) | — (GEÇTİ) | %88 (GÜÇLÜ) | — (%13,3) | 0,9x |
+| BULGS | KOŞULLU | 5,90 | 13,28 | %125 | %9.858 (GEÇTİ) | %13.312 (GEÇTİ) | %100 (GÜÇLÜ) | — (%23,1) | 14,3x |
+| NATEN | İZLEME (BSA FIRSATI) | 2,51 | 15,06 | %500 | %-32 (KALDI) | %2 (KALDI) | %54 (DENGELİ) | %38,5 (%24,1) | 22,9x |
+| KBORU | İZLEME (BSA FIRSATI) | 10,15 | 10,15 | %0 | %45 (GEÇTİ) | %7 (KALDI) | %38 (GÜÇSÜZ) | %27,0 (%15,1) | 10,4x |
+| AVHOL | İZLEME (BSA FIRSATI) | 19,00 | 15,83 | %-17 | %-8 (KALDI) | %95 (GEÇTİ) | %50 (DENGELİ) | %20,0 (%14,7) | 48,2x |
+| IMASM | İZLEME (BSA FIRSATI) | 1,55 | 3,88 | %150 | %16 (SINIRDA) | %9 (KALDI) | %54 (DENGELİ) | %10,3 (%15,7) | 3,9x |
+| ALKA | İZLEME (BSA FIRSATI) | 4,85 | 1,91 | %-61 | %-9 (KALDI) | %7 (KALDI) | %55 (DENGELİ) | %-0,4 (%11,3) | 3,5x |
+| SAMAT | İZLEME (BSA FIRSATI) | 3,42 | 13,58 | %297 | %-50 (KALDI) | — (GEÇTİ) | %75 (GÜÇLÜ) | %-23,9 (%11,3) | 7,0x |
+| CONSE | UZAK DUR | 1,29 | 1,13 | %-12 | %-49 (KALDI) | %26 (KALDI) | %26 (GÜÇSÜZ) | %8,3 (%37,7) | 3,7x |
+| LXGYO | UZAK DUR | 7,11 | 2,37 | %-67 | %21 (GEÇTİ) | %176 (GEÇTİ) | %25 (GÜÇSÜZ) | %-95,1 (%14,7) | 8,7x |
 
 ## Notlar
 - **BNTAS** (Kimyasal Ürün, mali tablo 2026/9): Dönen varlıklar KVB'nin 2 katından fazla (ideal).
